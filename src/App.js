@@ -1,25 +1,16 @@
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from "react";
+import Home from "./pages/Home";
+import Favorites from "./pages/Favorites";
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+// Simple hash-based routing for two pages
+export default function App() {
+  const [route, setRoute] = useState(window.location.hash || "#/home");
+
+  useEffect(() => {
+    const onHash = () => setRoute(window.location.hash || "#/home");
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  return route === "#/favorites" ? <Favorites /> : <Home />;
 }
-
-export default App;

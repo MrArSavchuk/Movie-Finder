@@ -15,8 +15,15 @@ api.interceptors.request.use((config) => {
 export const searchMulti = (query, page = 1) =>
   api.get("/search/multi", { params: { query, page, include_adult: false } });
 
-export const discoverMovie = (page = 1, with_genres) =>
-  api.get("/discover/movie", { params: { sort_by: "popularity.desc", page, with_genres } });
+export const discoverMovie = (page = 1, with_genres, sort_by = "popularity.desc", vote_count_gte = 0) =>
+  api.get("/discover/movie", {
+    params: {
+      page,
+      with_genres,
+      sort_by,
+      "vote_count.gte": vote_count_gte
+    }
+  });
 
 export const discoverTV = (page = 1, with_genres) =>
   api.get("/discover/tv", { params: { sort_by: "popularity.desc", page, with_genres } });
@@ -31,3 +38,4 @@ export const getGenres = async () => {
   ]);
   return { movie: m.data.genres, tv: t.data.genres };
 };
+

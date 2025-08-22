@@ -1,3 +1,4 @@
+// src/pages/Home.jsx
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Header from "../components/Header";
 import SearchBar from "../components/SearchBar";
@@ -5,10 +6,10 @@ import GenreFilter from "../components/GenreFilter";
 import Grid from "../components/Grid";
 import MovieCard from "../components/MovieCard";
 import InfiniteScrollSentinel from "../components/InfiniteScrollSentinel";
-import Carousel from "../components/Carousel";
+import RandomSurprise from "../components/RandomSurprise";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 import useQueryState from "../hooks/useQueryState";
-import { searchMulti, discoverMovie, getGenres, getTrending } from "../api/tmdb";
+import { searchMulti, discoverMovie, getGenres } from "../api/tmdb";
 import { GENRES_FALLBACK } from "../utils/data";
 
 export default function Home() {
@@ -18,20 +19,25 @@ export default function Home() {
   const [items, setItems] = useState([]);
   const [hasMore, setHasMore] = useState(true);
   const [genres, setGenres] = useState(GENRES_FALLBACK.movie);
-  const [slides, setSlides] = useState([]);
 
   useEffect(() => {
-    getGenres().then(g => setGenres(g.movie)).catch(()=>{});
-    getTrending("all", "week", 1).then(r => setSlides(r.data.results)).catch(()=>{});
+    getGenres().then(g => setGenres(g.movie)).catch(() => {});
   }, []);
 
-  useEffect(() => { setPage(1); setItems([]); setHasMore(true); }, [q, genre]);
+  // reset on q/genre change
+  useEffect(() => {
+    setPage(1);
+    setItems([]);
+    setHasMore(true);
+  }, [q, genre]);
 
   const load = useCallback(async () => {
     let res;
-    if (q) res = await searchMulti(q, page);
-    else res = await discoverMovie(page, genre || undefined);
-
+    if (q) {
+      res = await searchMulti(q, page);
+    } else {
+      res = await discoverMovie(page, genre || undefined, "popularity.desc");
+    }
     const newItems = res.data.results.filter(x => x.media_type !== "person");
     setItems(prev => [...prev, ...newItems]);
     setHasMore(page < res.data.total_pages);
@@ -54,15 +60,19 @@ export default function Home() {
   return (
     <>
       <Header>{headerRight}</Header>
-      <div style={{padding:"16px 20px", display:"grid", gap:16}}>
-        <Carousel items={slides}/>
+      <div style={{ padding: "16px 20px", display: "grid", gap: 16 }}>
+        <RandomSurprise />
         <Grid>
           {items.map(item => (
-            <MovieCard key={`${item.media_type || "mv"}-${item.id}`} item={item} onDelete={onDeleteItem}/>
+            <MovieCard
+              key={`${item.media_type || "mv"}-${item.id}`}
+              item={item}
+              onDelete={onDeleteItem}
+            />
           ))}
         </Grid>
-        <InfiniteScrollSentinel refCb={sentinelRef}/>
-        {!hasMore && <p style={{color:"#9aa0a6"}}>No more results.</p>}
+        <InfiniteScrollSentinel refCb={sentinelRef} />
+        {!hasMore && <p style={{ color: "#9aa0a6" }}>No more results.</p>}
       </div>
     </>
   );

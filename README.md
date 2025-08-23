@@ -52,15 +52,7 @@ You can search for titles, filter by genres and release year, save favorites, an
 ## 🌐 Deployment
 
 This project is deployed on **Netlify**:  
-👉 [Movie Finder Demo](https://your-site.netlify.app/)
-
-## 📸 Screenshots
-
-Main screen:  
-![Main Screen](public/screenshot-main.png)
-
-Movie overlay with details:  
-![Movie Overlay](public/screenshot-overlay.png)
+👉 [Movie Finder Demo](https://movie-finder-proj.netlify.app/?)
 
 ## 📝 License
 
@@ -69,4 +61,8 @@ but **Movie Finder** is not an official TMDB application.
 
 ---
 
-💡 Author: [Your Name](https://github.com/YOUR_USERNAME)
+## 📬 Contact
+Created by Artemii Savchuk
+📧 mrarsavchuk@gmail.com
+
+## ⭐️ Feel free to star this repo if you found it useful or inspiring!

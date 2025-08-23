@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { IMG } from "../utils/data";
-import { upsertFav } from "../utils/storage";
+import { upsertFav, getFavs } from "../utils/storage";
 
-/* ---------- Card layout (uniform height, actions at bottom) ---------- */
+/* ---------- Card layout ---------- */
 const Card = styled.article`
   background: #191a1d;
   border-radius: ${p => p.theme.radius};
@@ -28,7 +28,7 @@ const Box = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 110px; /* резерв под заголовок + кнопки */
+  min-height: 110px;
 `;
 
 const Row = styled.div`
@@ -42,7 +42,7 @@ const TitleLink = styled.a`
   font-weight: 700;
   text-decoration: none;
   display: -webkit-box;
-  -webkit-line-clamp: 2;       /* максимум 2 строки */
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -65,12 +65,18 @@ const Actions = styled.div`
   gap: 8px;
 `;
 
-/* ---------- Buttons ---------- */
 const Button = styled.button`
-  flex: 1; 
+  /* одинаковые кнопки */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+
+  flex: 1;
   background: #22252b;
   border: 1px solid #2d3036;
-  padding: 8px 0;
+  padding: 8px 12px;
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -79,9 +85,10 @@ const Button = styled.button`
   text-align: center;
   &:hover { background:#2e3238; transform: translateY(-1px); }
   &:active { transform: translateY(0); }
+  &:disabled { opacity:.55; cursor: default; transform: none; }
 `;
 
-/* ---------- Modal overlay ---------- */
+/* ---------- Modal ---------- */
 const Backdrop = styled.div`
   position: fixed; inset: 0; z-index: 1000;
   background: rgba(0,0,0,0.65);
@@ -119,6 +126,23 @@ const DialogContent = styled.div`
   gap: 12px;
 `;
 
+const ModalActions = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* две равные кнопки */
+  gap: 12px;
+  margin-top: 8px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr; /* в столбик на узких экранах */
+  }
+`;
+
+const Tip = styled.small`
+  display: block;
+  opacity: .6;
+  margin-top: 6px;
+`;
+
 /* ---------- Helpers ---------- */
 function tmdbUrl(item) {
   const type = item.media_type === "tv" ? "tv" : "movie";
@@ -127,15 +151,13 @@ function tmdbUrl(item) {
 
 export default function MovieCard({ item, onDelete }) {
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const title = item.title || item.name || "Untitled";
-  const poster = item.poster_path
-    ? `${IMG.base}${IMG.poster}${item.poster_path}`
-    : "/placeholder.jpg";
+  const poster = item.poster_path ? `${IMG.base}${IMG.poster}${item.poster_path}` : "/placeholder.jpg";
   const rating = Number(item.vote_average ?? 0);
   const overview = item.overview || "No description available.";
 
-  // lock body scroll & close on Esc
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -147,6 +169,16 @@ export default function MovieCard({ item, onDelete }) {
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  useEffect(() => {
+    const exists = getFavs().some(f => f.id === item.id);
+    setSaved(exists);
+  }, [item, open]);
+
+  function handleSave() {
+    upsertFav(item);
+    setSaved(true);
+  }
 
   return (
     <Card>
@@ -167,12 +199,14 @@ export default function MovieCard({ item, onDelete }) {
         </Row>
 
         <Actions>
-          <Button onClick={() => upsertFav(item)}>Save</Button>
+          <Button onClick={() => upsertFav(item)} disabled={!!saved}>
+            {saved ? "Saved!" : "Save"}
+          </Button>
           <Button onClick={() => onDelete?.(item.id)}>Delete</Button>
         </Actions>
       </Box>
 
-      {/* Modal (close by backdrop click or Esc) */}
+      {/* Modal */}
       <Backdrop open={open} onClick={() => setOpen(false)}>
         <Dialog onClick={(e)=>e.stopPropagation()}>
           <DialogPoster
@@ -182,16 +216,18 @@ export default function MovieCard({ item, onDelete }) {
           />
           <DialogContent>
             <h2 style={{margin:0}}>{title}</h2>
-            <div style={{opacity:.85}}>
-              Rating: <b>{rating ? rating.toFixed(1) : "-"}</b>
-            </div>
+            <div style={{opacity:.85}}>Rating: <b>{rating ? rating.toFixed(1) : "-"}</b></div>
             <p style={{margin:"4px 0 8px"}}>{overview}</p>
-            <div style={{display:"flex", gap:12, marginTop:8, flexWrap:"wrap", alignItems:"center"}}>
-              <a href={tmdbUrl(item)} target="_blank" rel="noreferrer">
-                <Button>Open on TMDB</Button>
-              </a>
-              <small style={{opacity:.6}}>Tip: click outside or press Esc to close</small>
-            </div>
+
+            <ModalActions>
+              <Button onClick={handleSave} disabled={!!saved}>
+                {saved ? "Saved!" : "Save to favorites"}
+              </Button>
+              <Button as="a" href={tmdbUrl(item)} target="_blank" rel="noreferrer">
+                Open on TMDB
+              </Button>
+            </ModalActions>
+            <Tip>Tip: click outside or press Esc to close</Tip>
           </DialogContent>
         </Dialog>
       </Backdrop>

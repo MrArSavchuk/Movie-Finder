@@ -2,8 +2,10 @@ import { useState, useEffect } from "react";
 import styled from "styled-components";
 import { getTrending } from "../api/tmdb";
 import { IMG } from "../utils/data";
+import { upsertFav, getFavs } from "../utils/storage";
 
 const Wrap = styled.div`margin: 8px 0 4px;`;
+
 const BigButton = styled.button`
   width: 100%; height: 260px; border-radius: 18px;
   border: 1px solid #2a2b2f;
@@ -19,6 +21,7 @@ const Backdrop = styled.div`
   position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.65);
   display: ${p=>p.open ? "flex" : "none"}; align-items: center; justify-content: center; padding: 24px;
 `;
+
 const Dialog = styled.div`
   width: min(100%, 980px); max-height: min(92vh, 920px);
   background: #1b1d21; border: 1px solid #2a2c31; border-radius: 18px; overflow: hidden;
@@ -26,14 +29,41 @@ const Dialog = styled.div`
   display: grid; grid-template-columns: 360px 1fr;
   @media (max-width: 860px) { grid-template-columns: 1fr; }
 `;
-const Poster = styled.img`width: 100%; height: 100%; object-fit: cover; background: #0f0f10; min-height: 320px;`;
-const Content = styled.div`padding: 20px; overflow: auto; display: grid; gap: 12px;`;
+
+const Poster = styled.img`
+  width: 100%; height: 100%; object-fit: cover; background: #0f0f10; min-height: 320px;
+`;
+
+const Content = styled.div`
+  padding: 20px; overflow: auto; display: grid; gap: 12px;
+`;
+
+const Actions = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* ровно две одинаковые кнопки */
+  gap: 12px;
+  margin-top: 8px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
 const Button = styled.button`
-  background: #22252b; border: 1px solid #2d3036; padding: 8px 16px; border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+
+  background: #22252b; border: 1px solid #2d3036; padding: 8px 12px; border-radius: 10px;
   cursor: pointer; color: #e8eaed; transition: all .2s ease;
   &:hover { background:#2e3238; transform: translateY(-1px); }
   &:active { transform: translateY(0); }
+  &:disabled { opacity: .55; cursor: default; transform: none; }
 `;
+
+const Tip = styled.small`display:block; opacity:.6; margin-top:6px;`;
 
 const imgSrc = (x) =>
   x?.backdrop_path ? `${IMG.base}${IMG.backdrop}${x.backdrop_path}`
@@ -41,7 +71,7 @@ const imgSrc = (x) =>
   : "/placeholder.jpg";
 
 function tmdbUrl(item) {
-  if (!item) return "#";                         // <- защита от null
+  if (!item) return "#";
   const type = item.media_type === "tv" ? "tv" : "movie";
   return `https://www.themoviedb.org/${type}/${item.id}`;
 }
@@ -50,6 +80,7 @@ export default function RandomSurprise() {
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -59,6 +90,12 @@ export default function RandomSurprise() {
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [open]);
+
+  useEffect(() => {
+    if (!pick) { setSaved(false); return; }
+    const exists = getFavs().some(f => f.id === pick.id);
+    setSaved(exists);
+  }, [pick]);
 
   async function surprise() {
     try {
@@ -70,7 +107,7 @@ export default function RandomSurprise() {
       const item = list[Math.floor(Math.random() * list.length)];
       setPick(item);
       setOpen(true);
-    } catch (e) {
+    } catch {
       setPick(null);
       setOpen(false);
       alert("Couldn't fetch a random title right now. Try again.");
@@ -81,13 +118,14 @@ export default function RandomSurprise() {
 
   const title = pick?.title || pick?.name || "";
 
+  const handleSave = () => { if (pick) { upsertFav(pick); setSaved(true); } };
+
   return (
     <Wrap>
       <BigButton onClick={surprise} disabled={loading}>
         {loading ? "Loading..." : "Random movie surprise"}
       </BigButton>
 
-      {/* Рендерим диалог ТОЛЬКО когда есть pick */}
       <Backdrop open={open && !!pick} onClick={() => setOpen(false)}>
         {pick && (
           <Dialog onClick={(e)=>e.stopPropagation()}>
@@ -103,12 +141,15 @@ export default function RandomSurprise() {
               </div>
               <p style={{margin:"4px 0 8px"}}>{pick?.overview || "No description available."}</p>
 
-              <div style={{display:"flex", gap:12, marginTop:8, flexWrap:"wrap"}}>
-                <a href={tmdbUrl(pick)} target="_blank" rel="noreferrer">
-                  <Button>Open on TMDB</Button>
-                </a>
-                <small style={{opacity:.6}}>Tip: click outside or press Esc to close</small>
-              </div>
+              <Actions>
+                <Button onClick={handleSave} disabled={saved}>
+                  {saved ? "Saved!" : "Save to favorites"}
+                </Button>
+                <Button as="a" href={tmdbUrl(pick)} target="_blank" rel="noreferrer">
+                  Open on TMDB
+                </Button>
+              </Actions>
+              <Tip>Tip: click outside or press Esc to close</Tip>
             </Content>
           </Dialog>
         )}

@@ -1,70 +1,72 @@
-# Getting Started with Create React App
+# 🎬 Movie Finder
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+**Movie Finder** is a React application for discovering movies and TV shows using [The Movie Database (TMDB) API](https://www.themoviedb.org/).  
+You can search for titles, filter by genres and release year, save favorites, and even get a random movie surprise.
 
-## Available Scripts
+## 🚀 Features
 
-In the project directory, you can run:
+- 🔍 Search for movies and TV shows by title  
+- 🎭 Filter by genres and release years  
+- ⭐ Save favorite movies (Favorites page)  
+- 🎲 Random Movie Surprise with overlay details  
+- 📜 Posters, descriptions, and ratings displayed  
+- 🔗 Direct links to the original TMDB page  
+- 📱 Responsive interface (mobile & desktop friendly)
 
-### `npm start`
+## 🛠️ Technologies
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- [React](https://react.dev/) — frontend library  
+- [Axios](https://axios-http.com/) — API requests  
+- [Styled Components](https://styled-components.com/) — styling  
+- [TMDB API](https://developers.themoviedb.org/) — data source  
+- [Netlify](https://www.netlify.com/) — deployment  
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## ⚙️ Installation and Setup
 
-### `npm test`
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/Movie-Finder.git
+   cd Movie-Finder
+   ```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-### `npm run build`
+3. Create a `.env` file in the project root and add your TMDB API key:
+   ```env
+   REACT_APP_TMDB_KEY=your_api_key_here
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+4. Run the development server:
+   ```bash
+   npm start
+   ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+5. Build for production:
+   ```bash
+   npm run build
+   ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🌐 Deployment
 
-### `npm run eject`
+This project is deployed on **Netlify**:  
+👉 [Movie Finder Demo](https://your-site.netlify.app/)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## 📸 Screenshots
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Main screen:  
+![Main Screen](public/screenshot-main.png)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Movie overlay with details:  
+![Movie Overlay](public/screenshot-overlay.png)
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 📝 License
 
-## Learn More
+This project is created for educational purposes. It uses data from [TMDB API](https://www.themoviedb.org/),  
+but **Movie Finder** is not an official TMDB application.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+---
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+💡 Author: [Your Name](https://github.com/YOUR_USERNAME)
